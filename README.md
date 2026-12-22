@@ -8,10 +8,12 @@ table *and* the SQL it used, so you can verify it.
 
 It is **read-only by design**: even if the model tries to delete data, the database connection refuses.
 
-```
-"What was revenue by region?"
-   └─► guess a query ─► ERROR: no such column ─► read the real schema ─► rewrite ─► check totals ─► answer + SQL
-```
+<picture>
+  <source media="(prefers-color-scheme: dark) and (max-width: 600px)" srcset="docs/flow-dark-narrow.svg">
+  <source media="(max-width: 600px)" srcset="docs/flow-light-narrow.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/flow-dark.svg">
+  <img src="docs/flow-light.svg" width="100%" alt="A plain-English question goes to the analyst agent, which writes SQL. A read-only connection allows only SELECT. Errors go back to the agent to fix. Totals are checked before the answer is returned with its SQL.">
+</picture>
 
 Python standard library only (SQLite is built in). Runs offline with no API key, using a
 scripted stand-in for the model. Add `--live` to use Claude.
@@ -34,6 +36,15 @@ The first run creates `data/shop.db`: a **made-up** online shop with 200 custome
 1,500 orders across 2026, generated from a fixed seed.
 
 ## Real output
+
+The answer to "What was revenue by region?", from the run below:
+
+<picture>
+  <source media="(prefers-color-scheme: dark) and (max-width: 600px)" srcset="docs/results-dark-narrow.svg">
+  <source media="(max-width: 600px)" srcset="docs/results-light-narrow.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/results-dark.svg">
+  <img src="docs/results-light.svg" width="100%" alt="North 68,324.90 dollars, West 49,077.50, East 41,877.10, South 30,313.90. The total is 189,593.40.">
+</picture>
 
 `python3 ask.py "What was revenue by region?"`:
 
@@ -159,6 +170,15 @@ for call in tool_uses(reply):
             result, is_error = f"Error: {e}", True       # the error goes BACK to the model
 messages += [assistant(reply), user(all_tool_results)]   # repeat until it answers
 ```
+
+## Security view
+
+How this project maps to the [OWASP Top 10 for Agentic Applications](https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/), including what it does **not** cover.
+
+| Risk | Control in this repo | Proof | Not covered |
+|---|---|---|---|
+| **ASI02 Tool Misuse** | The database connection itself refuses everything except one SELECT at a time | `test_writes_and_escapes_are_refused` | Harmful reads: the agent can query every table |
+| **ASI08 Cascading Failures** | Long queries are cancelled and results are capped at 50 rows | `test_runaway_query_is_cancelled`, `test_select_works_and_is_capped` | Many cheap queries in a row, beyond the step limit |
 
 ## Files
 
