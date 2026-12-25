@@ -22,6 +22,8 @@ scripted stand-in for the model. Add `--live` to use Claude.
 
 ## Quick start
 
+You need Python 3.9 or newer. Nothing to install for the offline mode.
+
 ```bash
 git clone https://github.com/shravan2705/sql-analyst-agent
 cd sql-analyst-agent
@@ -149,7 +151,7 @@ Run `python3 evaluate.py --live` to score Claude the same way.
 
 ```bash
 pip install -r requirements.txt       # the anthropic SDK, only needed for --live
-ant auth login                        # or: export ANTHROPIC_API_KEY=...
+ant auth login                        # or: export ANTHROPIC_API_KEY=...  (ant CLI: https://platform.claude.com/docs/en/cli-sdks-libraries/cli/quickstart)
 python3 ask.py --live "Which 5 customers spent the most, and which region are they in?"
 python3 evaluate.py --live
 ```
